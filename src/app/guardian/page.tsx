@@ -1,7 +1,7 @@
 'use client';
 // page.tsx (src/app/guardian/page.tsx) · created 05.12.2026 08:20 (Asia/Jerusalem) — Marble Art CRM 🛡 Guardian Kit v1.1
-// 🛡 שומר: status line · 24h knocks on Marble Art · automatic blocks (shared with every app on this database, with release) · devices that
-// logged in · nightly row count of the whole shared database (runs from the Silitex cron) · backup age.
+// 🛡 שומר: status line · 24h knocks on Marble Art · automatic blocks (with release) · devices that
+// logged in · nightly row count of the Marble Art database (own cron /api/cron/guardian) · backup age.
 import { useEffect, useState } from 'react';
 
 const IC: Record<string, string> = { ok: '🟢', warn: '🟡', bad: '🔴' };
@@ -41,7 +41,7 @@ export default function GuardianPage() {
         <div className="flex gap-2 flex-wrap">{Object.keys(d.knocks || {}).length ? Object.entries(d.knocks).map(([k, n]) => <span key={k} className="rounded-full border border-stone-300 px-3 py-1">{KIND[k] || k}: <b>{String(n)}</b></span>) : <span className="text-stone-500">שקט — אף דפיקה.</span>}</div>
       </section>}
       {d && <section className={card}>
-        <b>🚫 חסימות אוטומטיות (30 יום · משותפות לכל האפליקציות על המסד)</b>
+        <b>🚫 חסימות אוטומטיות (30 יום)</b>
         {!d.blocks.length ? <div className="text-stone-500">אף כתובת לא נחסמה.</div> : (
           <table className="w-full"><thead><tr><th className={th}>IP</th><th className={th}>למה</th><th className={th}>מתי</th><th className={th}>עד</th><th className={th}></th></tr></thead><tbody>
             {d.blocks.map((b: any) => <tr key={b.ip}><td className={td}>{b.ip}</td><td className={td}>{b.reason}</td><td className={td}>{when(b.created_at)}</td><td className={td}>{active(b) ? when(b.until) : b.unblocked_at ? 'שוחרר' : 'הסתיים'}</td>
@@ -56,7 +56,7 @@ export default function GuardianPage() {
           </tbody></table>)}
       </section>}
       {d && <section className={card}>
-        <b>🧮 שלמות הנתונים — כל המסד המשותף (Marble Art · Artfloor · Silitex · Hub · IWC)</b>
+        <b>🧮 שלמות הנתונים — כל מסד Marble Art</b>
         <div>ספירה אחרונה: {dmy(d.data.day)} · קודמת: {dmy(d.data.prev)} · {d.data.tables} טבלאות · {Number(d.data.rows || 0).toLocaleString()} שורות</div>
         {d.data.issues.length ? d.data.issues.map((i: any) => <div key={i.tbl} className={i.level === 'bad' ? 'text-red-700 font-semibold' : 'text-amber-700'}>{IC[i.level]} {i.tbl}: {Number(i.was).toLocaleString()} → {Number(i.now).toLocaleString()}</div>) : <div className="text-stone-500">אין ירידות או קפיצות חריגות.</div>}
       </section>}

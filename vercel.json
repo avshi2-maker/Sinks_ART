@@ -4,6 +4,10 @@
     {
       "path": "/api/ales-notify",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/guardian",
+      "schedule": "17 * * * *"
     }
   ],
   "routes": [

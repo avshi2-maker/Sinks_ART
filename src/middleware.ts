@@ -8,7 +8,7 @@ import { isBlocked, ipOf, logGuard } from '@/lib/guardian/edge';
 import { authToken } from '@/lib/authToken';
 
 // Paths that must stay public (no login): the gate itself + Ales RFQ pages.
-const PUBLIC_PATHS = ['/login', '/api/login', '/rfq', '/api/ales-notify', '/api/hub-ingest']; // ales-notify: Vercel Cron, guarded by CRON_SECRET · hub-ingest: Sapirim Hub, guarded by HUB_INGEST_KEY (29.10.2026)
+const PUBLIC_PATHS = ['/login', '/api/login', '/rfq', '/api/ales-notify', '/api/hub-ingest', '/api/backup-export', '/api/cron/guardian']; // 🛡 05.12.2026: backup-export (Hub key) + cron/guardian (CRON_SECRET) check their own secret // ales-notify: Vercel Cron, guarded by CRON_SECRET · hub-ingest: Sapirim Hub, guarded by HUB_INGEST_KEY (29.10.2026)
 
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl;

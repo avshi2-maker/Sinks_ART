@@ -1,27 +1,18 @@
-// config.ts (src/lib/guardian/config.ts) · created 05.12.2026 07:20 (Asia/Jerusalem) — 🛡 Guardian Kit v1.1 · Marble Art CRM (Sinks_ART) — wiring only: the nightly count + hourly blocks run from the Silitex cron on the same database
-// THE ONLY FILE THAT CHANGES PER APP. This Supabase is SHARED: Silitex + Sapirim Hub (sh_) + IWC (iwc_) + Marble Art (art_) + Artfloor (af_) —
-// the nightly row count here protects all of them. Edge-safe (middleware imports it): notify uses Resend over fetch.
+// config.ts (src/lib/guardian/config.ts) · created 05.12.2026 09:40 (Asia/Jerusalem) — 🛡 Guardian Kit v1.1 · Marble Art CRM (Sinks_ART)
+// THE ONLY FILE THAT CHANGES PER APP. Marble Art has its OWN Supabase (givcxgzhfoetujhrjgvc, not the shared Sapirim DB):
+// own guard_* tables (SQL: supabase_guardian_kit_v1.sql, pasted once in the Supabase SQL editor), own hourly + nightly cron (/api/cron/guardian),
+// own weekly Google Drive backup via the Hub (/api/backup-export). Edge-safe (middleware imports it): notify uses Resend over fetch.
 export const GUARD = {
   app: "MarbleArt",
   url: "https://crm.marble-art.co.il",
-  events: { table: "guard_events", ip: "ip", kind: "kind", at: "at", loginFail: "login_fail", skipKinds: ["alert", "form_submit"] },
+  events: { table: "guard_events", ip: "ip", kind: "kind", at: "at", loginFail: "login_fail", skipKinds: ["alert"] },
   block: { hourHits: 20, loginFails: 5, hours: 24 },
   allowIps: (process.env.GUARD_ALLOW_IPS || "").split(",").map((s) => s.trim()).filter(Boolean),
   schemas: ["public"],
-  core: [
-    // Silitex
-    "public.leads", "public.activities", "public.projects", "public.orders", "public.form_submissions", "public.threads", "public.silitex_contacts", "public.sales_meetings", "public.meetings", "public.price_list", "public.kb_docs",
-    // Sapirim Hub
-    "public.sh_tasks", "public.sh_messages", "public.sh_customers", "public.sh_ideas", "public.sh_comms",
-    // IWC
-    "public.iwc_members", "public.iwc_applications", "public.iwc_registrations", "public.iwc_contacts", "public.iwc_committees",
-    // Marble Art
-    "public.art_customers", "public.art_leads", "public.art_projects", "public.art_quotes", "public.art_rfqs", "public.art_production_orders", "public.art_customer_communications",
-    // Artfloor
-    "public.af_quotes", "public.af_work_orders", "public.af_docs",
-  ],
-  ignore: ["public.guard_events", "public.sh_security_events", "public.iwc_guard_events", "public.app_health", "public.scan_jobs", "public.kb_chunks", "public.iwc_login_codes", "public.hub_tokens",
-    "public.sh_search_seen", "public.sh_search_rows", "public.sh_search_runs", "public.sh_keyword_candidates", "public.sh_scrape", "public.sh_push_subs", "public.wa_unmatched", "public.agent_items", "public.af_doc_pages"],
+  core: ["public.customers", "public.customer_contacts", "public.customer_communications", "public.leads", "public.projects", "public.quotes", "public.quote_lines",
+    "public.production_orders", "public.rfqs", "public.rfq_requests", "public.rfq_responses", "public.supplier_offers", "public.suppliers", "public.sites", "public.site_tasks",
+    "public.site_visits", "public.case_studies", "public.sinks", "public.sink_images", "public.tasks", "public.job_pipeline", "public.trabelsi_orders"],
+  ignore: ["public.guard_events", "public.app_health", "public.index_log", "public.media_analyses", "public.po_counter"],
   drop: { pct: 2, min: 10 },
   jump: { pct: 60, min: 200 },
   backup: { healthKey: "backup", days: 8 }, // stamped by /api/backup-export (Hub weekly → Google Drive)
