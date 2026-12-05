@@ -1,3 +1,4 @@
+// 🛡 updated 05.12.2026 09:10 (Asia/Jerusalem) — Guardian Kit v1.1: 🛡 /guardian
 ﻿'use client';
 
 // src/components/shared/WorkflowNav.tsx
@@ -47,6 +48,7 @@ export const STAGES: NavStage[] = [
   { id: 'cases', label: 'תיקי פרויקטים מאלס', tools: [
     { href: '/case-studies', label: 'תיקי פרויקט', icon: '📂' },
     { href: '/index-tracker', label: 'אינדוקס גוגל + בינג', icon: '🔎' },
+    { href: '/guardian', label: 'שומר', icon: '🛡' },
   ] },
   // 5 · MONEY & DATA
   { id: 'money', label: 'כסף ונתונים', tools: [
