@@ -1,3 +1,4 @@
+// 🛡 updated 05.12.2026 09:55 (Asia/Jerusalem) — GET ?guardian=1 (same key) → Guardian status line for the Hub 🛡 overview
 // route.ts (src/app/api/hub-ingest/route.ts) · updated 08.11.2026 18:45 (Asia/Jerusalem) · POST {task:{title,due,customer}} = 🎙️ dictated task from the Hub voice inbox · 18:10
 // GET (same x-hub-key) → open tasks due today / late (+ customer name) for the Hub "☀️ My day".
 // Door for Sapirim Hub (hub.marble-art.co.il): a WhatsApp message tagged "כיורי שיש" is filed here directly — no copy/paste.
@@ -7,6 +8,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
+import { guardSummary } from '@/lib/guardian/report';
 
 const CRM_URL = 'https://crm.marble-art.co.il';
 const last9 = (p?: string | null) => String(p || '').replace(/\D/g, '').slice(-9);
@@ -85,6 +87,7 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   const secret = process.env.HUB_INGEST_KEY;
   if (!secret || req.headers.get('x-hub-key') !== secret) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  if (new URL(req.url).searchParams.get('guardian')) { const g = await guardSummary(sb()).catch(() => null); return NextResponse.json({ ok: !!g, guardian: g ? { status: g.status, line: g.line, href: g.href } : null }); } // 🛡 one line for the Hub
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
   const { data, error } = await sb().from('tasks').select('id,title_he,due_date,customer_id,status,customers(name_he)').eq('status', 'open').lte('due_date', today).order('due_date').limit(100);
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
