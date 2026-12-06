@@ -7,7 +7,9 @@ import { createClient } from '@supabase/supabase-js';
 
 function getServerSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // 06.12.2026 07:25 (Asia/Jerusalem): server-only client now uses the service key, so the leads
+  // table can be closed to the public key (RLS). Falls back to the public key if the secret is missing.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error('Supabase env vars missing on server');
   return createClient(url, key, { auth: { persistSession: false } });
 }
