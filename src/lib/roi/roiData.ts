@@ -36,7 +36,7 @@ export async function fetchRoiMetrics(): Promise<RoiMetrics> {
   const [custRes, projRes, leadRes, quoteRes] = await Promise.all([
     sb.from('customers').select('id', { count: 'exact', head: true }).eq('is_active', true),
     sb.from('projects').select('status, quoted_price_ils').eq('is_archived', false),
-    sb.from('leads').select('id, converted_to_customer_id, is_archived'),
+    sb.from('leads').select('id, converted_to_customer_id, is_archived').or('utm_content.is.null,utm_content.neq.wa_tap'), // 06.12.2026 09:55: WhatsApp-tap rows are not counted as leads in the ROI funnel
     sb.from('quotes').select('status, total_grand, total_cost, total_margin').not('status', 'in', '(archived,rejected)'),
   ]);
 

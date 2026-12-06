@@ -1,3 +1,4 @@
+// 🔔 updated 06.12.2026 09:55 (Asia/Jerusalem) — GET ?leads=1 (same key) → website leads of the last 24 h for the Hub instant lead alert
 // 🛡 updated 05.12.2026 09:55 (Asia/Jerusalem) — GET ?guardian=1 (same key) → Guardian status line for the Hub 🛡 overview
 // route.ts (src/app/api/hub-ingest/route.ts) · updated 08.11.2026 18:45 (Asia/Jerusalem) · POST {task:{title,due,customer}} = 🎙️ dictated task from the Hub voice inbox · 18:10
 // GET (same x-hub-key) → open tasks due today / late (+ customer name) for the Hub "☀️ My day".
@@ -88,6 +89,12 @@ export async function GET(req: Request) {
   const secret = process.env.HUB_INGEST_KEY;
   if (!secret || req.headers.get('x-hub-key') !== secret) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   if (new URL(req.url).searchParams.get('guardian')) { const g = await guardSummary(sb()).catch(() => null); return NextResponse.json({ ok: !!g, guardian: g ? { status: g.status, line: g.line, href: g.href } : null }); } // 🛡 one line for the Hub
+  if (new URL(req.url).searchParams.get('leads')) { // 🔔 website leads + WhatsApp taps of the last 24 h (rows the site wrote: utm_medium is set) → Hub alert
+    const since = new Date(Date.now() - 24 * 3600e3).toISOString();
+    const r = await sb().from('leads').select('id,full_name,phone,city_he,notes_he,utm_source,utm_medium,utm_campaign,utm_content,landing_page,created_at').gte('created_at', since).not('utm_medium', 'is', null).order('created_at', { ascending: false }).limit(30);
+    if (r.error) return NextResponse.json({ ok: false, error: r.error.message }, { status: 500 });
+    return NextResponse.json({ ok: true, leads: r.data || [], url: `${CRM_URL}/leads` });
+  }
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
   const { data, error } = await sb().from('tasks').select('id,title_he,due_date,customer_id,status,customers(name_he)').eq('status', 'open').lte('due_date', today).order('due_date').limit(100);
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
